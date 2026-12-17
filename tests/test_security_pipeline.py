@@ -1,4 +1,5 @@
 """Unit tests for the security gate and DefectDojo upload helpers (stdlib only)."""
+import gzip
 import json
 import sys
 import tempfile
@@ -134,6 +135,22 @@ class UploadHelpersTest(unittest.TestCase):
     def test_import_redirect_does_not_forward_token(self):
         handler = upload_to_defectdojo.RejectRedirects()
         self.assertIsNone(handler.redirect_request(None, None, 302, "Found", {}, "https://other.invalid"))
+
+    def test_gzip_transport_preserves_multipart_body(self):
+        multipart = b"original multipart data"
+        with (
+            patch.dict("os.environ", {"DOJO_TRANSPORT_GZIP": "true"}),
+            patch.object(upload_to_defectdojo, "build_multipart", return_value=(multipart, "multipart/form-data")),
+            patch.object(upload_to_defectdojo, "open_import_request") as post,
+        ):
+            post.return_value.__enter__.return_value.read.return_value = b'{"test": 17}'
+            result = upload_to_defectdojo.upload(
+                "https://dojo.local", "test-token", Path("bandit.json"), "Bandit Scan", "PyGoat", "demo", test_id=17
+            )
+        request = post.call_args.args[0]
+        self.assertEqual(result, (0, 17))
+        self.assertEqual(request.get_header("Content-encoding"), "gzip")
+        self.assertEqual(gzip.decompress(request.data), multipart)
 
     def test_state_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:

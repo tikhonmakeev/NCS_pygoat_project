@@ -14,10 +14,12 @@ or --no-reimport to create new Tests via import-scan.
 Config (env): DEFECTDOJO_URL (or DOJO_URL), DEFECTDOJO_API_KEY (or DOJO_API_TOKEN),
 DEFECTDOJO_PRODUCT_NAME (default "PyGoat"), DEFECTDOJO_PRODUCT_TYPE_NAME,
 DEFECTDOJO_ENGAGEMENT_NAME (default "demo"). Stdlib only.
+Set DOJO_TRANSPORT_GZIP=true when the configured gateway decompresses HTTP request bodies.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import mimetypes
 import os
@@ -156,10 +158,14 @@ def upload(base_url: str, api_key: str, report: Path, scan_type: str,
               f"product={product_name!r} engagement={engagement_name!r} test={test_id}")
         return 0, test_id
     body, content_type = build_multipart(fields, "file", report)
-    req = urllib.request.Request(url, data=body, method="POST", headers={
+    headers = {
         "Authorization": f"Token {api_key}",
         "Content-Type": content_type,
-    })
+    }
+    if os.environ.get("DOJO_TRANSPORT_GZIP") == "true":
+        body = gzip.compress(body, compresslevel=6)
+        headers["Content-Encoding"] = "gzip"
+    req = urllib.request.Request(url, data=body, method="POST", headers=headers)
     try:
         with open_import_request(req) as resp:
             payload_text = resp.read().decode("utf-8", "replace")
