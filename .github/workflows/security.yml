@@ -169,7 +169,7 @@ jobs:
         env:
           DOJO_URL: ${{ vars.DOJO_URL }}
           DOJO_API_TOKEN: ${{ secrets.DOJO_API_TOKEN }}
-          DOJO_TRANSPORT_GZIP: ${{ vars.DOJO_TRANSPORT_GZIP }}
+          DOJO_ARTIFACT_GATEWAY: ${{ vars.DOJO_ARTIFACT_GATEWAY }}
           DOJO_PRODUCT_NAME: ${{ vars.DOJO_PRODUCT_NAME }}
           IDS_APP: ${{ vars.DOJO_TEST_IDS_APP }}
           IDS_PYGOAT: ${{ vars.DOJO_TEST_IDS_PYGOAT }}
