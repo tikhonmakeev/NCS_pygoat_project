@@ -1,10 +1,12 @@
-# Intentionally outdated pins: each line is expected to be flagged by
-# pip-audit (see docs/EXPECTED_FINDINGS.md #DEP-xx). Do NOT use in production.
-Flask==2.2.3
-Werkzeug==2.2.3
-Jinja2==3.1.2
-requests==2.25.1
-urllib3==1.26.5
-idna==2.10
-certifi==2022.12.7
-cryptography==41.0.1
+# Patched counterparts of app/requirements.txt (lifecycle demo, docs/LIFECYCLE.md).
+# Pins are the latest releases at the time of the audit run; without --hash
+# pip-audit resolves them directly. Re-run pip-audit before a demo: new
+# advisories appear over time and pins must be bumped again.
+Flask==3.1.3
+Werkzeug==3.1.9
+Jinja2==3.1.6
+requests==2.34.2
+urllib3==2.8.1
+idna==3.22
+certifi==2026.11.20
+cryptography==51.0.1
